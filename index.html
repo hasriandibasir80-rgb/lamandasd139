@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+
+<html lang="id">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>SMART PAS – Interactive Digital Assessment System</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app" id="app">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+<div class="brand">
+
+<div class="brand-logo">SP</div>
+
+<div>
+
+<div class="brand-title">SMART PAS</div>
+
+<div class="brand-sub">Digital Assessment System</div>
+
+</div>
+
+</div>
+
+<nav class="nav" id="nav">
+
+<div class="nav-item active" data-page="dashboard"><span class="nav-icon">🏠</span>Dashboard</div>
+
+<div class="nav-item" data-page="identity"><span class="nav-icon">🏫</span>Identitas Ujian</div>
+
+<div class="nav-item" data-page="upload"><span class="nav-icon">📤</span>Upload Dokumen</div>
+
+<div class="nav-item" data-page="generate"><span class="nav-icon">✨</span>Generate Soal</div>
+
+<div class="nav-item" data-page="manage"><span class="nav-icon">📝</span>Kelola Soal</div>
+
+<div class="nav-item" data-page="timer"><span class="nav-icon">⏱️</span>Pengaturan Timer</div>
+
+<div class="nav-item" data-page="preview"><span class="nav-icon">👁️</span>Preview Ujian</div>
+
+<div class="nav-item" data-pa
+
+ge="start"><span class="nav-icon">▶️</span>Mulai Penilaian</div>
+
+<div class="nav-item" data-page="history"><span class="nav-icon">📚</span>Riwayat / Konfigurasi</div>
+
+</nav>
+
+<div class="sidebar-foot">
+
+<strong>SMART PAS v1.0</strong><br>
+
+Penilaian Akhir Semester Ganjil<br>
+
+© 2026 – Interactive Digital Assessment
+
+</div>
+
+</aside>
+
+<!-- MAIN -->
+
+<main class="main">
+
+<div class="topbar">
+
+<div class="topbar-left">
+
+<div>
+
+<div class="page-title" id="pageTitle">Dashboard</div>
+
+<div class="page-sub" id="pageSub">Ringkasan sistem SMART PAS</div>
+
+</div>
+
+</div>
+
+<div class="topbar-right">
+
+<div class="clock">
+
+<div>
+
+<div class="date" id="clockDate">-</div>
+
+<div class="time" id="clockTime">--:--:--</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+
+<section class="page active" id="page-dashboard">
+
+<div class="grid grid-4">
+
+<div class="stat"><div class="stat-icon">📝</div><div class="stat-label">Jumlah Soal</div><div class="stat-value" id="stQuestions">0</div></div>
+
+<div class="stat"><div class="stat-icon">⏱️</div><div class="stat-label">Total Durasi</div><div class="stat-value" id="stDuration">0 mnt</div></div>
+
+<div class="stat"><div class="stat-icon">📄</div><div class="stat-label">Dokumen Terunggah</div><div class="stat-value" id="stDocs">0</div></div>
+
+<div class="stat"><div class="stat-icon">✅</div><div class="stat-label">Status</div><div class="stat-value" id="stStatus" style="font-size:18px">Belum Siap</div></div>
+
+</div>
+
+<div class="card" style="margin-top:20px">
+
+<div class="card-title"><span class="dot"></span>Selamat Datang di SMART PAS</div>
+
+<p style="line-height:1.7;color:#334155;font-size:14px">
+
+<strong>SMART PAS</strong> adalah sistem penilaian digital interaktif untuk Penilaian Akhir Semester Ganjil.
+
+Aplikasi ini dirancang khusus untuk ditampilkan pada <strong>Papan Interaktif Digital (PID)</strong> agar seluruh murid dapat membaca soal dengan jelas dari bangku paling belakang.
+
+</p>
+
+<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+
+<button class="btn btn-primary" onclick="goPage('identity')">🏫 Atur Identitas</button>
+
+<button class="btn btn-gold" onclick="goPage('upload')">📤 Upload Dokumen</button>
+
+<button class="btn btn-navy" onclick="goPage('start')">▶️ Mulai Ujian</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Informasi Ujian Saat Ini</div>
+
+<div class="grid grid-2" id="dashInfo"></div>
+
+</div>
+
+</section>
+
+<!-- ============ IDENTITAS ============ -->
+
+<section class="page" id="page-identity">
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Identitas Ujian</div>
+
+<div class="grid grid-2">
+
+<div class="field"><label>Nama Sekolah</label><input id="idSchool" placeholder="SMP Negeri 1 ..."/></div>
+
+<div class="field"><label>Mata Pelajaran</label><input id="idSubject" placeholder="Matematika"/></div>
+
+<div class="field"><label>Kelas / Fase</label><input id="idClass" placeholder="VIII / Fase D"/></div>
+
+<div class="field"><label>Semester</label><input id="idSemester" value="Ganjil" readonly/></div>
+
+<div class="field"><label>Tahun Pelajaran</label><input id="idYear" placeholder="2026/2027"/></div>
+
+<div class="field"><label>Nama Guru</label><input id="idTeacher" placeholder="Nama Guru"/></div>
+
+</div>
+
+<div class="field" style="margin-top:16px">
+
+<label>Logo Sekolah</label>
+
+<div style="display:flex;gap:12px;align-items:center">
+
+<input type="file" id="idLogoFile" accept="image/*" style="flex:1"/>
+
+<div id="idLogoPreview" style="width:64px;height:64px;border-radius:10px;background:#f7faff;border:1px dashed #c7d6ea;display:flex;align-items:center;justify-content:center;overflow:hidden">
+
+<span style="font-size:11px;color:#8a98ad">No Logo</span>
+
+</div>
+
+</div>
+
+</div>
+
+<div style="margin-top:18px;display:flex;gap:10px">
+
+<button class="btn btn-primary" onclick="saveIdentity()">💾 Simpan Identitas</button>
+
+<button class="btn btn-ghost" onclick="resetIdentity()">🔄 Reset</button>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- ============ UPLOAD ============ -->
+
+<section class="page" id="page-upload">
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Upload Dokumen Sumber Soal</div>
+
+<p style="font-size:13px;color:#64748b;margin-bottom:14px">
+
+Unggah dokumen berisi soal, buku pelajaran, modul ajar, kisi-kisi, atau materi pembelajaran. Format: <strong>PDF, DOCX, DOC, PPTX, TXT, JPG, PNG</strong>.
+
+</p>
+
+<div class="dropzone" id="dropzone">
+
+<div class="dropzone-icon">📂</div>
+
+<div class="dropzone-title">Klik atau seret file ke sini</div>
+
+<div class="dropzone-sub">Mendukung PDF, DOCX, DOC, PPTX, TXT, JPG, PNG</div>
+
+<input type="file" id="fileInput" multiple accept=".pdf,.docx,.doc,.pptx,.txt,.jpg,.jpeg,.png" style="display:none"/>
+
+</div>
+
+<div class="file-list" id="fileList"></div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Dokumen yang Sudah Diproses</div>
+
+<div id="processedDocs"></div>
+
+</div>
+
+</section>
+
+<!-- ============ GENERATE ============ -->
+
+<section class="page" id="page-generate">
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Generate Soal dari Dokumen</div>
+
+<p style="font-size:13px;color:#64748b;margin-bottom:14px">
+
+Pilih dokumen sumber dan metode pembuatan soal. Jika dokumen sudah berisi soal, sistem akan mengekstraknya. Jika berupa materi/kisi-kisi, Anda dapat menggunakan AI atau membuat manual.
+
+</p>
+
+<div class="grid grid-2">
+
+<div class="field">
+
+<label>Dokumen Sumber</label>
+
+<select id="genSource"><option value="">-- Pilih dokumen --</option></select>
+
+</div>
+
+<div class="field">
+
+<label>Metode Generate</label>
+
+<select id="genMethod">
+
+<option value="extract">Ekstrak soal yang sudah ada</option>
+
+<option value="split">Pecah teks menjadi soal (berdasarkan paragraf/nomor)</option>
+
+<option value="ai">Gunakan AI (perlu API Key)</option>
+
+<option value="manual">Buat manual dari teks</option>
+
+</select>
+
+</div>
+
+<div class="field"><label>Jumlah Soal (jika generat
+
+e)</label><input type="number" id="genCount" value="10" min="1" max="100"/></div>
+
+<div class="field"><label>Bentuk Soal</label>
+
+<select id="genType">
+
+<option>Pilihan Ganda</option>
+
+<option>Esai / Uraian</option>
+
+<option>Isian Singkat</option>
+
+<option>Campuran</option>
+
+</select>
+
+</div>
+
+</div>
+
+<div class="field" style="margin-top:14px">
+
+<label>Prompt Tambahan (opsional)</label>
+
+<textarea id="genPrompt" placeholder="Contoh: Buatkan soal berdasarkan materi sistem pernapasan manusia untuk kelas VIII..."></textarea>
+
+</div>
+
+<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+
+<button class="btn btn-primary" onclick="generateQuestions()">✨ Generate Soal</button>
+
+<button class="btn btn-ghost" onclick="goPage('manage')">📝 Lihat Kelola Soal</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Pengaturan AI (Opsional)</div>
+
+<p style="font-size:13px;color:#64748b;margin-bottom:14px">
+
+Untuk fitur generate otomatis berbasis AI, masukkan API Key. Key disimpan lokal di browser Anda dan tidak dikirim ke server manapun selain endpoint AI yang Anda pilih.
+
+</p>
+
+<div class="grid grid-2">
+
+<div class="field"><label>AI Provider</label>
+
+<select id="aiProvider">
+
+<option value="openai">OpenAI (GPT)</option>
+
+<option value="gemini">Google Gemini</option>
+
+<option value="custom">Custom Endpoint</option>
+
+</select>
+
+</div>
+
+<div class="field"><label>Model</label><input id="aiModel" value="gpt-4o-mini"/></div>
+
+<div class="field" style="grid-column:span 2"><label>API Key</label><input id="aiKey" type="password" placeholder="sk-..."/></div>
+
+<div class="field" style="grid-column:span 2"><label>Endpoint (untuk custom)</label><input id="aiEndpoint" placeholder="https://api.openai.com/v1/chat/completions"/></div>
+
+</div>
+
+<div style="margin-top:14px"><button class="btn btn-navy btn-sm" onclick="saveAIConfig()">💾 Simpan Pengaturan AI</button></div>
+
+</div>
+
+</section>
+
+<!-- ============ MANAGE ============ -->
+
+<section class="page" id="page-manage">
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Kelola Soal</div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+
+<button class="btn btn-primary btn-sm" onclick="openQuestionEditor()">➕ Tambah Soal</button>
+
+<button class="btn btn-gold btn-sm" onclick="shuffleQuestions()">🔀 Acak Urutan</button>
+
+<button class="btn btn-ghost btn-sm" onclick="exportQuestions()">📥 Export JSON</button>
+
+<button class="btn btn-ghost btn-sm" onclick="document.getElementById('importQ').click()">📤 Import JSON</button>
+
+<input type="file" id="importQ" accept=".json" style="display:none" onchange="importQuestions(event)"/>
+
+<button class="btn btn-danger btn-sm" onclick="clearAllQuestions()">🗑️ Hapus Semua</button>
+
+</div>
+
+<div style="overflow-x:auto">
+
+<table class="q-table" id="qTable">
+
+<thead><tr>
+
+<th>No</th><th>Soal</th><th>Gambar</th><th>Durasi (detik)</th><th>Aksi</th>
+
+</tr></thead>
+
+<tbody id="qTableBody"></tbody>
+
+</table>
+
+</div
+
+>
+
+<div id="qEmpty" style="text-align:center;padding:30px;color:#8a98ad;display:none">
+
+Belum ada soal. Silakan upload dokumen lalu generate, atau tambahkan soal manual.
+
+</div>
+
+</div>
+
+</section>
+
+<!-- ============ TIMER ============ -->
+
+<section class="page" id="page-timer">
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Pengaturan Timer</div>
+
+<div class="grid grid-2">
+
+<div class="field">
+
+<label>Mode Durasi</label>
+
+<select id="timerMode" onchange="renderTimerSettings()">
+
+<option value="uniform">Seragam untuk semua soal</option>
+
+<option value="custom">Khusus per soal</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label>Satuan Default</label>
+
+<select id="timerUnit" onchange="renderTimerSettings()">
+
+<option value="sec">Detik</option>
+
+<option value="min">Menit</option>
+
+</select>
+
+</div>
+
+<div class="field" id="uniformField">
+
+<label>Durasi Seragam</label>
+
+<input type="number" id="uniformDuration" value="60" min="5"/>
+
+</div>
+
+<div class="field">
+
+<label>Suara Hitung Mundur</label>
+
+<select id="soundEnabled">
+
+<option value="1">Aktif</option>
+
+<option value="0">Nonaktif</option>
+
+</select>
+
+</div>
+
+</div>
+
+<div style="margin-top:14px"><button class="btn btn-primary" onclick="applyUniform()">✅ Terapkan Durasi Seragam</button></div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Durasi Per Soal</div>
+
+<div id="timerList"></div>
+
+</div>
+
+</section>
+
+<!-- ============ PREVIEW ============ -->
+
+<section class="page" id="page-preview">
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Preview Tampilan Ujian</div>
+
+<div class="preview-frame" id="previewFrame"></div>
+
+<div style="margin-top:14px;display:flex;gap:10px">
+
+<button class="btn btn-ghost btn-sm" onclick="previewPrev()">◀ Sebelumnya</button>
+
+<button class="btn btn-ghost btn-sm" onclick="previewNext()">Berikutnya ▶</button>
+
+<button class="btn btn-primary btn-sm" onclick="goPage('start')">▶️ Mulai Ujian Sesungguhnya</button>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- ============ START ============ -->
+
+<section class="page" id="page-start">
+
+<div class="card">
+
+<div class="card-title"><span class="dot"></span>Mulai Penilaian</div>
+
+<p style="font-size:14px;color:#334155;line-height:1.7">
+
+Pastikan seluruh konfigurasi sudah siap. Ujian akan ditampilkan pada layar penuh (fullscreen) dan dapat dikontrol melalui panel guru.
+
+</p>
+
+<div class="grid grid-3" style="margin-top:16px" id="startSummary"></div>
+
+<div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+
+<button class="btn btn-primary btn-lg" onclick="startExam()">▶️ MULAI UJIAN (FULLSCREEN)</button>
+
+<button class="btn btn-gold btn-lg" onclick="startExam(false)">🖥️ MULAI TANPA FULLSCREEN</button>
+
+<button class="btn btn-ghost" onclick="saveConfig()">💾 Simpan Konfigurasi</button>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- ============ HISTORY ============ -->
+
+<section class="page" id="page-history">
+
+<div class="card">
+
+<div class="card-title"><span class="dot"
+
+></span>Riwayat Konfigurasi Ujian</div>
+
+<div id="historyList"></div>
+
+</div>
+
+</section>
+
+</main>
+
+</div>
+
+<!-- ============ MODAL EDITOR ============ -->
+
+<div class="modal-bg" id="modalEditor">
+
+<div class="modal modal-lg">
+
+<div class="modal-title" id="editorTitle">Tambah / Edit Soal</div>
+
+<div class="field"><label>Nomor Soal</label><input type="number" id="edNum" min="1"/></div>
+
+<div class="field" style="margin-top:10px"><label>Teks Soal</label><textarea id="edText" rows="8" placeholder="Tulis soal di sini..."></textarea></div>
+
+<div class="field" style="margin-top:10px">
+
+<label>Gambar Pendukung (opsional)</label>
+
+<input type="file" id="edImage" accept="image/*"/>
+
+<div id="edImagePreview" style="margin-top:8px"></div>
+
+</div>
+
+<div class="field" style="margin-top:10px"><label>Durasi (detik)</label><input type="number" id="edDuration" value="60" min="5"/></div>
+
+<div class="modal-actions">
+
+<button class="btn btn-ghost" onclick="closeModal('modalEditor')">Batal</button>
+
+<button class="btn btn-primary" onclick="saveQuestion()">💾 Simpan</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ============ MODAL CONFIRM ============ -->
+
+<div class="modal-bg" id="modalConfirm">
+
+<div class="modal">
+
+<div class="modal-title" id="confirmTitle">Konfirmasi</div>
+
+<p id="confirmMsg" style="font-size:14px;color:#334155;line-height:1.6"></p>
+
+<div class="modal-actions">
+
+<button class="btn btn-ghost" onclick="closeModal('modalConfirm')">Batal</button>
+
+<button class="btn btn-danger" id="confirmOk">Ya, Lanjutkan</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ============ EXAM STAGE ============ -->
+
+<div class="exam-stage" id="examStage">
+
+<div class="exam-header">
+
+<div class="exam-brand">
+
+<div class="exam-logo" id="examLogo"><span class="fallback">SP</span></div>
+
+<div class="exam-info">
+
+<h1 id="examSchool">-</h1>
+
+<p id="examSubject">-</p>
+
+</div>
+
+</div>
+
+<div class="exam-meta">
+
+<span class="exam-chip" id="examClass">-</span>
+
+<span class="exam-chip" id="examSemester">Semester Ganjil</span>
+
+<span class="exam-chip" id="examYear">-</span>
+
+</div>
+
+</div>
+
+<div class="exam-info-bar">
+
+<div class="exam-qnum" id="examQNum">SOAL 01 DARI 01</div>
+
+<div class="exam-progress"><div class="exam-progress-fill" id="examProgress" style="width:0%"></div></div>
+
+<div class="exam-timer" id="examTimer">00:00</div>
+
+</div>
+
+<div class="exam-body">
+
+<div class="exam-question" id="examQuestion">
+
+<div class="exam-qnum-big" id="examQNumBig">SOAL 01</div>
+
+<div class="exam-qtext" id="examQText">-</div>
+
+</div>
+
+</div>
+
+<div class="exam-footer">
+
+<div><strong>SMART PAS</strong> – Penilaian Akhir Semester Ganjil</div>
+
+<div id="examTeacher">Guru: -</div>
+
+</div>
+
+</div>
+
+<!-- ============ TEACHER PANEL ============ -->
+
+<div class="teacher-panel" id="teacherPanel">
+
+<div class="tp-title">🎛️ PANEL GURU</div>
+
+<div class="tp-grid">
+
+<button class="tp-btn primary full" id="tpStart" onclick="tpStartPause()">▶️ MULAI</button>
+
+<button class="tp-btn" onclick="tpPrev()">◀ Sebelumnya</button>
+
+<bu
+
+tton class="tp-btn" onclick="tpNext()">Berikutnya ▶</button>
+
+<button class="tp-btn" onclick="tpRepeat()">🔁 Ulangi</button>
+
+<button class="tp-btn gold" onclick="tpAddTime()">+30 dtk</button>
+
+<button class="tp-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+
+<button class="tp-btn" onclick="exitExam()">🚪 Keluar</button>
+
+<button class="tp-btn danger full" onclick="tpEnd()">⏹️ AKHIRI UJIAN</button>
+
+</div>
+
+<div class="tp-sound">
+
+<label><input type="checkbox" id="tpSound" checked/> 🔊 Suara Hitung Mundur</label>
+
+</div>
+
+</div>
+
+<!-- ============ EXAM END ============ -->
+
+<div class="exam-end" id="examEnd">
+
+<div class="end-content">
+
+<div class="end-congrats">🎉 SELAMAT 🎉</div>
+
+<div class="end-sub">Seluruh Soal Telah Ditampilkan!</div>
+
+<div class="end-stats">
+
+<div class="end-stat"><div class="v" id="endSchool">-</div><div class="l">Sekolah</div></div>
+
+<div class="end-stat"><div class="v" id="endSubject">-</div><div class="l">Mata Pelajaran</div></div>
+
+<div class="end-stat"><div class="v" id="endCount">0</div><div class="l">Jumlah Soal</div></div>
+
+</div>
+
+<div class="end-stat" style="max-width:300px;margin:0 auto 20px"><div class="v" id="endDuration">0</div><div class="l">Total Durasi Ujian</div></div>
+
+<div class="end-quote">"Belajar dengan sungguh-sungguh, menjawab dengan percaya diri, dan meraih prestasi dengan integritas."</div>
+
+<div class="end-actions">
+
+<button class="btn btn-gold btn-lg" onclick="restartExam()">🔁 Ulangi Penayangan</button>
+
+<button class="btn btn-primary btn-lg" onclick="backToDashboard()">🏠 Kembali ke Menu Utama</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+
+
+  <script src="script.js"></script>
+</body>
+
+</html>
